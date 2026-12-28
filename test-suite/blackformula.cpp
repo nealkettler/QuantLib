@@ -584,6 +584,22 @@ BOOST_AUTO_TEST_CASE(testBachelierImpliedVolJustAboveIntrinsicDiscounted) {
     }
 }
 
+BOOST_AUTO_TEST_CASE(testBlackFormulaDisplacement) {
+    BOOST_TEST_MESSAGE("Testing Black pricing with a displacement...");
+
+    BOOST_CHECK_THROW(blackFormula(Option::Call, 1.0, 1.0, 0.2, 1.0, -0.5), Error);
+    BOOST_CHECK_THROW(blackFormula(Option::Call, -2.0, 1.0, 0.2, 1.0, 1.0), Error);
+    BOOST_CHECK_THROW(blackFormula(Option::Put, 1.0, -1.0, 0.2, 1.0, 1.0), Error);
+    BOOST_CHECK_EQUAL(blackFormula(Option::Call, -1.0, 0.5, 0.2, 1.0, 1.0), 1.5);
+
+    for (auto type : {Option::Call, Option::Put}) {
+        for (Real stdDev : {0.0, 0.125, 0.5}) {
+            BOOST_CHECK_EQUAL(blackFormula(type, -0.5, -0.25, stdDev, 0.95, 1.0),
+                              blackFormula(type, 0.5, 0.75, stdDev, 0.95));
+        }
+    }
+}
+
 BOOST_AUTO_TEST_CASE(testDiscountedBlackPriceAtIntrinsic) {
     BOOST_TEST_MESSAGE("Testing Black implied standard deviation at discounted intrinsic value...");
 

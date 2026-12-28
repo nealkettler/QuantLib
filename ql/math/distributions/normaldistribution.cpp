@@ -21,13 +21,22 @@
 */
 
 #include <ql/math/distributions/normaldistribution.hpp>
+#include <ql/math/distributions/standardnormalcdf.hpp>
 #include <ql/math/comparison.hpp>
 
 #include <boost/math/distributions/normal.hpp>
 
+#include <cmath>
+
 namespace QuantLib {
 
     Real CumulativeNormalDistribution::operator()(Real z) const {
+        if constexpr (detail::useFastNormalCdf) {
+            z -= average_;
+            if (sigma_ != 1.0)
+                z /= sigma_;
+            return detail::StandardNormalCdf()(z);
+        }
         //QL_REQUIRE(!(z >= average_ && 2.0*average_-z > average_),
         //           "not a real number. ");
         z = (z - average_) / sigma_;

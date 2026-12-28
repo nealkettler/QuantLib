@@ -31,26 +31,37 @@
 #include <ql/math/functional.hpp>
 #include <ql/math/solvers1d/newtonsafe.hpp>
 #include <ql/math/distributions/normaldistribution.hpp>
+#include <ql/math/distributions/standardnormalcdf.hpp>
 #include <boost/math/distributions/normal.hpp>
 #include <boost/math/special_functions/fpclassify.hpp>
 #include <boost/math/special_functions/atanh.hpp>
 #include <boost/math/special_functions/sign.hpp>
 
 namespace {
-    void checkParameters(QuantLib::Real strike,
-                         QuantLib::Real forward,
-                         QuantLib::Real displacement)
-    {
-        QL_REQUIRE(displacement >= 0.0, "displacement ("
-                                            << displacement
-                                            << ") must be non-negative");
-        QL_REQUIRE(strike + displacement >= 0.0,
-                   "strike + displacement (" << strike << " + " << displacement
-                                             << ") must be non-negative");
-        QL_REQUIRE(forward + displacement > 0.0, "forward + displacement ("
-                                                     << forward << " + "
-                                                     << displacement
-                                                     << ") must be positive");
+    using QuantLib::Real;
+
+    // Keep message construction off the common pricing path.
+    [[noreturn]] void invalidDisplacement(Real displacement) {
+        QL_FAIL("displacement (" << displacement << ") must be non-negative");
+    }
+
+    [[noreturn]] void invalidStrike(Real strike, Real displacement) {
+        QL_FAIL("strike + displacement (" << strike << " + " << displacement
+                << ") must be non-negative");
+    }
+
+    [[noreturn]] void invalidForward(Real forward, Real displacement) {
+        QL_FAIL("forward + displacement (" << forward << " + " << displacement
+                << ") must be positive");
+    }
+
+    inline void checkParameters(Real strike, Real forward, Real displacement) {
+        if (!(displacement >= 0.0))
+            invalidDisplacement(displacement);
+        if (!(strike + displacement >= 0.0))
+            invalidStrike(strike, displacement);
+        if (!(forward + displacement > 0.0))
+            invalidForward(forward, displacement);
     }
 }
 
@@ -86,7 +97,7 @@ namespace QuantLib {
 
         Real d1 = std::log(forward/strike)/stdDev + 0.5*stdDev;
         Real d2 = d1 - stdDev;
-        CumulativeNormalDistribution phi;
+        const detail::StandardNormalCdf phi;
         Real nd1 = phi(sign * d1);
         Real nd2 = phi(sign * d2);
         Real result = discount * sign * (forward*nd1 - strike*nd2);

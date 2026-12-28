@@ -1025,6 +1025,7 @@
     <ClInclude Include="ql\math\distributions\gammadistribution.hpp" />
     <ClInclude Include="ql\math\distributions\normaldistribution.hpp" />
     <ClInclude Include="ql\math\distributions\poissondistribution.hpp" />
+    <ClInclude Include="ql\math\distributions\standardnormalcdf.hpp" />
     <ClInclude Include="ql\math\distributions\studenttdistribution.hpp" />
     <ClInclude Include="ql\math\errorfunction.hpp" />
     <ClInclude Include="ql\math\expm1.hpp" />

@@ -1490,6 +1490,7 @@ set(QL_HEADERS
     math/distributions/gammadistribution.hpp
     math/distributions/normaldistribution.hpp
     math/distributions/poissondistribution.hpp
+    math/distributions/standardnormalcdf.hpp
     math/distributions/studenttdistribution.hpp
     math/errorfunction.hpp
     math/expm1.hpp

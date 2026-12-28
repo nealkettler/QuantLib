@@ -467,6 +467,34 @@ BOOST_AUTO_TEST_CASE(testMaddockNormalDistributions) {
         ExpectedErrorMessage("sigma must be greater than 0.0"));
 }
 
+BOOST_AUTO_TEST_CASE(testNormalCdfCellBoundaries) {
+    BOOST_TEST_MESSAGE("Testing normal probabilities at interpolation cell boundaries...");
+
+    const CumulativeNormalDistribution cdf;
+    const boost::math::normal_distribution<Real> reference;
+    const Real infinity = std::numeric_limits<Real>::infinity();
+    for (int i = -48; i <= 48; ++i) {
+        const Real x = i / 16.0;
+        const Real lo = std::nextafter(x, -infinity);
+        const Real hi = std::nextafter(x, infinity);
+        for (Real z : {lo, x, hi})
+            QL_CHECK_SMALL(cdf(z) - boost::math::cdf(reference, z), 1.0e-14);
+        BOOST_CHECK_LE(cdf(lo), cdf(x));
+        BOOST_CHECK_LE(cdf(x), cdf(hi));
+    }
+
+    // Rounding in the external tails can cross the nearest polynomial
+    // endpoint. Check both joins without assuming an exact library erfc.
+    Real left = -3.0, right = 3.0;
+    const Real lower = cdf(left), upper = cdf(right);
+    for (int i = 0; i < 32; ++i) {
+        left = std::nextafter(left, -infinity);
+        right = std::nextafter(right, infinity);
+        BOOST_CHECK_LE(cdf(left), lower);
+        BOOST_CHECK_GE(cdf(right), upper);
+    }
+}
+
 BOOST_AUTO_TEST_CASE(testCumulativeNormal) {
 
     BOOST_TEST_MESSAGE("Testing cumulative normal distribution tails...");

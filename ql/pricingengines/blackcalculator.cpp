@@ -19,7 +19,7 @@
 */
 
 #include <ql/pricingengines/blackcalculator.hpp>
-#include <ql/math/distributions/normaldistribution.hpp>
+#include <ql/math/distributions/standardnormalcdf.hpp>
 #include <ql/math/comparison.hpp>
 
 namespace QuantLib {
@@ -84,11 +84,12 @@ namespace QuantLib {
             } else {
                 d1_ = std::log(forward_/strike_)/stdDev_ + 0.5*stdDev_;
                 d2_ = d1_-stdDev_;
-                CumulativeNormalDistribution f;
+                const detail::StandardNormalCdf f;
+                const NormalDistribution density;
                 cum_d1_ = f(d1_);
                 cum_d2_ = f(d2_);
-                n_d1_ = f.derivative(d1_);
-                n_d2_ = f.derivative(d2_);
+                n_d1_ = density(d1_);
+                n_d2_ = density(d2_);
             }
         } else {
             if (close(forward_, strike_)) {

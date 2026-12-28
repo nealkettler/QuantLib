@@ -44,10 +44,9 @@ namespace QuantLib {
 
         // if the discount curve is not specified, we default to the
         // risk free rate curve embedded within the GBM process
-        ext::shared_ptr<YieldTermStructure> discountPtr = 
-            discountCurve_.empty() ? 
-            process_->riskFreeRate().currentLink() :
-            discountCurve_.currentLink();
+        const bool singleCurve = discountCurve_.empty();
+        ext::shared_ptr<YieldTermStructure> discountPtr =
+            singleCurve ? process_->riskFreeRate().currentLink() : discountCurve_.currentLink();
 
         QL_REQUIRE(arguments_.exercise->type() == Exercise::European,
                    "not an European option");
@@ -65,7 +64,7 @@ namespace QuantLib {
                                              arguments_.exercise->lastDate());
         DiscountFactor df = discountPtr->discount(arguments_.exercise->lastDate());
         DiscountFactor riskFreeDiscountForFwdEstimation =
-            process_->riskFreeRate()->discount(arguments_.exercise->lastDate());
+            singleCurve ? df : process_->riskFreeRate()->discount(arguments_.exercise->lastDate());
         Real spot = process_->stateVariable()->value();
         QL_REQUIRE(spot > 0.0, "negative or null underlying given");
         Real forwardPrice = spot * dividendDiscount / riskFreeDiscountForFwdEstimation;
@@ -102,8 +101,7 @@ namespace QuantLib {
         results_.vega = black.vega(t);
         try {
             results_.theta = black.theta(spot, t);
-            results_.thetaPerDay =
-                black.thetaPerDay(spot, t);
+            results_.thetaPerDay = results_.theta / 365.0;
         } catch (Error&) {
             results_.theta = Null<Real>();
             results_.thetaPerDay = Null<Real>();

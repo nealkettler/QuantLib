@@ -1218,6 +1218,9 @@
     <ClInclude Include="ql\math\distributions\poissondistribution.hpp">
       <Filter>math\distributions</Filter>
     </ClInclude>
+    <ClInclude Include="ql\math\distributions\standardnormalcdf.hpp">
+      <Filter>math\distributions</Filter>
+    </ClInclude>
     <ClInclude Include="ql\math\distributions\studenttdistribution.hpp">
       <Filter>math\distributions</Filter>
     </ClInclude>

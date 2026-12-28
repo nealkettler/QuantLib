@@ -11,6 +11,7 @@ this_include_HEADERS = \
 	gammadistribution.hpp \
 	normaldistribution.hpp \
 	poissondistribution.hpp \
+	standardnormalcdf.hpp \
 	studenttdistribution.hpp
 
 cpp_files = \
